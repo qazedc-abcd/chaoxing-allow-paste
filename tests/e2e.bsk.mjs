@@ -7,7 +7,8 @@
 //   4) contentChange 链路触发、editor.sync() 能将内容写入提交用的隐藏 textarea（不发送任何保存/提交请求）
 //   5) 页面之后再次 addListener 同类拦截器会被丢弃
 // 运行：node tests/e2e.bsk.mjs <dowork-url> [scope]
-// 结束时会重新加载代理窗口丢弃测试输入，并恢复测试前保存的原剪贴板文本。
+// 前提：目标作用域的代理窗口里，第一题作答区必须为空（脚本会先检查，非空则不动页面直接退出），
+//       否则会污染已有草稿。结束时会关闭代理窗口丢弃测试输入，并恢复测试前保存的原剪贴板文本。
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -93,15 +94,26 @@ const STATE_EXPR = `(()=>{
   };
 })()`;
 
+let touched = false;
 console.log('== 0. 打开作业页（独立代理窗口） ==');
-const opened = raw(['open', url, '--no-focus', '--timeout-ms', '30000', '--max-tokens', '400']);
+// max-tokens 给足：作答区已有较长内容时，快照前半段可能只有题目而看不到 textbox 行
+const opened = raw(['open', url, '--no-focus', '--timeout-ms', '30000', '--max-tokens', '4000']);
 const refMatch = opened.match(/@e\d+ textbox/);
 ok(!!refMatch, '页面已打开并定位到第一个作答区 ' + (refMatch ? refMatch[0] : ''));
-if (!refMatch) process.exit(1);
+if (!refMatch) { restoreClipboard(); process.exit(1); }
 const firstBox = refMatch[0].split(/\s+/)[0];
 await sleep(1200);
 
+// 污染保护：基线必须为空作答区，否则不进行任何点击/粘贴
+let initial = evalPage(STATE_EXPR);
+if (!initial.ready || String(initial.bodyText || '').trim() !== '') {
+  console.log('SKIP  代理窗口的作答区已有内容（或编辑器未就绪），拒绝在已有草稿上做粘贴测试；未修改页面。');
+  restoreClipboard();
+  process.exit(0);
+}
+
 console.log('\n== 1. 基线：未注入脚本时页面确实拦截粘贴 ==');
+touched = true;
 setClipboard('BASELINE_SHOULD_BE_BLOCKED_' + Date.now());
 let s = evalPage(STATE_EXPR);
 ok(s.ready && s.patched === false && s.editors[0].bp.includes('editorPaste'), '基线：UEditor 已初始化，editorPaste 拦截器在位，未打补丁 → bp=' + JSON.stringify(s.editors[0].bp));
@@ -141,8 +153,8 @@ const net = JSON.parse(raw(['network', '--since', '0', '--limit', '200', '--json
 const posts = (net.entries || []).filter(e => e.method === 'POST' || /savework|saveanswer|submitwork|confirmSubmit/i.test(e.url));
 ok(posts.length === 0, '测试期间网络缓冲中无 POST/保存/提交请求（缓冲条目 ' + (net.entries || []).length + ' 条，均为页面正常 GET）');
 
-console.log('\n== 7. 清理：重载丢弃测试输入并恢复原剪贴板 ==');
-try { raw(['close']); } catch (e) { /* 会话可能已结束 */ }
+console.log('\n== 7. 清理：关闭代理窗口丢弃测试输入并恢复原剪贴板 ==');
+if (touched) { try { raw(['close']); } catch (e) { /* 会话可能已结束 */ } }
 restoreClipboard();
 for (const f of ['.baseline.txt', '.paste.txt']) { try { unlinkSync(join(here, f)); } catch (e) {} }
 
