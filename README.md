@@ -25,9 +25,23 @@ UEditor 的 paste 插件在收到剪贴板数据后触发 `beforepaste`，如果
 ## 安装
 
 1. Edge/Chrome 安装 **篡改猴（Tampermonkey）** 扩展（本机 Edge 已经装好）。
-2. 点击扩展图标 → **添加新脚本**，或打开管理面板 → 新建。
-3. 清空模板，粘贴 [chaoxing-allow-paste.user.js](chaoxing-allow-paste.user.js) 全文，`Ctrl+S` 保存。
-4. 打开作业作答页（脚本为 `document-start`，进入页面即生效），直接 `Ctrl+V` 或右键粘贴。
+2. **推荐：直接点安装直链** → [chaoxing-allow-paste.user.js](https://raw.githubusercontent.com/qazedc-abcd/chaoxing-allow-paste/main/chaoxing-allow-paste.user.js)（Tampermonkey 会自动弹出安装页，点「安装」即可）。
+   离线或想手动装：扩展图标 → **添加新脚本** → 清空模板 → 粘贴脚本全文 → `Ctrl+S`。
+3. 打开作业作答页（脚本为 `document-start`，进入页面即生效），直接 `Ctrl+V` 或右键粘贴。
+
+### 在线更新
+
+- 脚本头已带 `@updateURL` / `@downloadURL`，均指向仓库 `main` 分支的 raw 直链。
+- 篡改猴默认每天检查一次更新；想立刻生效：扩展图标 → **管理面板** → 找到「超星作业解除粘贴限制（UEditor）」→ **检查更新**。
+- 手动重装也行：重新打开安装直链，在 Tampermonkey 的更新确认页点「更新」。
+
+### 怎么发版（改几个字就行）
+
+1. 在 GitHub 网页打开 `chaoxing-allow-paste.user.js` → 铅笔图标 → 改代码，**把 `@version` 调大**（例如 `1.0.1` → `1.0.2`；Tampermonkey 只比较版本号，不比较时间戳，版本号不变不会推送更新）。
+2. Commit 到 `main`（可直接提交到 `main`，不必开分支）；raw 直链立刻生效。
+3. 用户端触发更新后即用上新版。也可在命令行：`gh api repos/qazedc-abcd/chaoxing-allow-paste/contents/chaoxing-allow-paste.user.js` 改完推送，或本地改完 `git push`。
+
+> 注意：raw.githubusercontent.com 在国内网络可能需要代理才能访问；如果用户访问不了，脚本安装/更新会失败，但已装好的脚本本身照常运行。
 
 ## 使用
 
