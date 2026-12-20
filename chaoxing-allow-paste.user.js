@@ -4,6 +4,7 @@
 // @version      1.0.1
 // @description  移除超星作业作答页 UEditor 的 beforepaste 拦截监听器，让 Ctrl+V / 右键粘贴正常写入编辑器；无需禁用 JavaScript，提交逻辑保持原样。
 // @author       qazedc-abcd
+// @license      MITNC-1.0
 // @match        *://*.chaoxing.com/*
 // @updateURL    https://raw.githubusercontent.com/qazedc-abcd/chaoxing-allow-paste/main/chaoxing-allow-paste.user.js
 // @downloadURL  https://raw.githubusercontent.com/qazedc-abcd/chaoxing-allow-paste/main/chaoxing-allow-paste.user.js
