@@ -1,10 +1,12 @@
 // ==UserScript==
 // @name         超星作业解除粘贴限制（UEditor）
-// @namespace    https://local.invalid/chaoxing-allow-paste
-// @version      1.0.0
+// @namespace    https://github.com/qazedc-abcd/chaoxing-allow-paste
+// @version      1.0.1
 // @description  移除超星作业作答页 UEditor 的 beforepaste 拦截监听器，让 Ctrl+V / 右键粘贴正常写入编辑器；无需禁用 JavaScript，提交逻辑保持原样。
-// @author       local
+// @author       qazedc-abcd
 // @match        *://*.chaoxing.com/*
+// @updateURL    https://raw.githubusercontent.com/qazedc-abcd/chaoxing-allow-paste/main/chaoxing-allow-paste.user.js
+// @downloadURL  https://raw.githubusercontent.com/qazedc-abcd/chaoxing-allow-paste/main/chaoxing-allow-paste.user.js
 // @run-at       document-start
 // @grant        none
 // @noframes
