@@ -1,5 +1,7 @@
 # 超星作业解除粘贴限制（油猴脚本）
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 解决学习通/超星**作业作答页**富文本编辑器禁止粘贴的问题，无需禁用 JavaScript，也不会影响提交。
 
 - 主脚本：[chaoxing-allow-paste.user.js](chaoxing-allow-paste.user.js)
