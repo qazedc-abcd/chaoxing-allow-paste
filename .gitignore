@@ -1,0 +1,6 @@
+# 测试临时文件
+tests/.clipboard-backup.txt
+tests/.baseline.txt
+tests/.paste.txt
+*.log
+node_modules/
